@@ -88,10 +88,10 @@ describe('ALInstaller', () => {
         const result: InstallationResult = await installer.ensureALAvailable();
 
         expect(result.success).toBe(true);
-        expect(result.alPath).toBe('AL');
-        expect(result.message).toContain('AL CLI found at AL');
+        expect(result.alPath).toBe('al');
+        expect(result.message).toContain('AL CLI found at al');
         expect(result.requiresManualInstall).toBeUndefined();
-        expect(mockSpawn).toHaveBeenCalledWith('AL', ['--version'], { stdio: 'pipe' });
+        expect(mockSpawn).toHaveBeenCalledWith('al', ['--version'], { stdio: 'pipe' });
       });
 
       it('should return success with existing AL at specific path on Linux', async () => {
@@ -110,7 +110,7 @@ describe('ALInstaller', () => {
         const result: InstallationResult = await installer.ensureALAvailable();
 
         expect(result.success).toBe(true);
-        expect(result.alPath).toContain('AL');
+        expect(result.alPath).toContain('al');
       });
 
       it('should return success with existing AL at specific path on Windows', async () => {
@@ -130,7 +130,7 @@ describe('ALInstaller', () => {
         const result: InstallationResult = await installer.ensureALAvailable();
 
         expect(result.success).toBe(true);
-        expect(result.alPath).toMatch(/AL(?:\.exe)?$/);
+        expect(result.alPath).toMatch(/al(?:\.exe)?$/i);
       });
 
       it('should return success with existing AL at specific path on macOS', async () => {
@@ -149,7 +149,7 @@ describe('ALInstaller', () => {
         const result: InstallationResult = await installer.ensureALAvailable();
 
         expect(result.success).toBe(true);
-        expect(result.alPath).toContain('AL');
+        expect(result.alPath).toContain('al');
       });
     });
 
@@ -161,14 +161,14 @@ describe('ALInstaller', () => {
         mockSpawn.mockImplementation((command: string, args?: readonly string[]) => {
           const isInstallCommand = command === 'dotnet' && args?.includes('install');
           
-          if (command === 'AL' && !installationHappened) {
+          if (command === 'al' && !installationHappened) {
             return createMockProcess(1) as any; // AL CLI not found initially
           } else if (command === 'dotnet' && args?.[0] === '--version') {
             return createMockProcess(0) as any; // dotnet is available
           } else if (isInstallCommand) {
             installationHappened = true;
             return createMockProcess(0) as any; // Installation succeeds
-          } else if (command === 'AL' && installationHappened) {
+          } else if (command === 'al' && installationHappened) {
             return createMockProcess(0, 'AL CLI version output') as any; // AL CLI found after installation
           }
           return createMockProcess(1) as any;
@@ -193,14 +193,14 @@ describe('ALInstaller', () => {
         mockSpawn.mockImplementation((command: string, args?: readonly string[]) => {
           const isInstallCommand = command === 'dotnet' && args?.includes('install');
           
-          if (command === 'AL' && !installationHappened) {
+          if (command === 'al' && !installationHappened) {
             return createMockProcess(1) as any;
           } else if (command === 'dotnet' && args?.[0] === '--version') {
             return createMockProcess(0) as any;
           } else if (isInstallCommand) {
             installationHappened = true;
             return createMockProcess(0) as any;
-          } else if (command === 'AL' && installationHappened) {
+          } else if (command === 'al' && installationHappened) {
             return createMockProcess(0, 'AL CLI version output') as any;
           }
           return createMockProcess(1) as any;
@@ -223,14 +223,14 @@ describe('ALInstaller', () => {
         mockSpawn.mockImplementation((command: string, args?: readonly string[]) => {
           const isInstallCommand = command === 'dotnet' && args?.includes('install');
           
-          if (command === 'AL' && !installationHappened) {
+          if (command === 'al' && !installationHappened) {
             return createMockProcess(1) as any;
           } else if (command === 'dotnet' && args?.[0] === '--version') {
             return createMockProcess(0) as any;
           } else if (isInstallCommand) {
             installationHappened = true;
             return createMockProcess(0) as any;
-          } else if (command === 'AL' && installationHappened) {
+          } else if (command === 'al' && installationHappened) {
             return createMockProcess(0, 'AL CLI version output') as any;
           }
           return createMockProcess(1) as any;
@@ -248,7 +248,7 @@ describe('ALInstaller', () => {
 
       it('should handle installation failure gracefully', async () => {
         mockSpawn.mockImplementation((command: string, args?: readonly string[]) => {
-          if (command === 'AL') {
+          if (command === 'al') {
             return createMockProcess(1) as any; // AL CLI not found
           } else if (command === 'dotnet' && args?.[0] === '--version') {
             return createMockProcess(0) as any; // dotnet available
@@ -315,8 +315,8 @@ describe('ALInstaller', () => {
       const result = await installer.ensureALAvailable();
 
       expect(result.success).toBe(true);
-      expect(result.alPath).toBe('AL');
-      expect(mockSpawn).toHaveBeenCalledWith('AL', ['--version'], { stdio: 'pipe' });
+      expect(result.alPath).toBe('al');
+      expect(mockSpawn).toHaveBeenCalledWith('al', ['--version'], { stdio: 'pipe' });
     });
 
     it.skip('should check specific paths when PATH fails on Windows', async () => {
@@ -417,9 +417,9 @@ describe('ALInstaller', () => {
       expect(instructions).toContain('Manual AL CLI Installation Required');
       expect(instructions).toContain('Install .NET SDK');
       expect(instructions).toContain('https://dotnet.microsoft.com/download');
-      expect(instructions).toContain('AL --version');
+      expect(instructions).toContain('al --version');
       expect(instructions).toContain('Alternative: Specify custom AL CLI path');
-      expect(instructions).toContain('AL_CLI_PATH=/path/to/AL');
+      expect(instructions).toContain('AL_CLI_PATH=/path/to/al');
     });
   });
 
@@ -439,14 +439,14 @@ describe('ALInstaller', () => {
         mockSpawn.mockImplementation((command: string, args?: readonly string[]) => {
           const isInstallCommand = command === 'dotnet' && args?.includes('install');
           
-          if (command === 'AL' && !installationHappened) {
+          if (command === 'al' && !installationHappened) {
             return createMockProcess(1) as any;
           } else if (command === 'dotnet' && args?.[0] === '--version') {
             return createMockProcess(0) as any;
           } else if (isInstallCommand) {
             installationHappened = true;
             return createMockProcess(0) as any;
-          } else if (command === 'AL' && installationHappened) {
+          } else if (command === 'al' && installationHappened) {
             return createMockProcess(0, 'AL CLI version output') as any;
           }
           return createMockProcess(1) as any;
@@ -472,14 +472,14 @@ describe('ALInstaller', () => {
         spawnCalls.push({ command, args: args || [] });
         const isInstallCommand = command === 'dotnet' && args?.includes('install');
         
-        if (command === 'AL' && !installationHappened) {
+        if (command === 'al' && !installationHappened) {
           return createMockProcess(1) as any;
         } else if (command === 'dotnet' && args?.[0] === '--version') {
           return createMockProcess(0) as any;
         } else if (isInstallCommand) {
           installationHappened = true;
           return createMockProcess(0) as any;
-        } else if (command === 'AL' && installationHappened) {
+        } else if (command === 'al' && installationHappened) {
           return createMockProcess(0, 'AL CLI version output') as any;
         }
         return createMockProcess(1) as any;
@@ -490,16 +490,16 @@ describe('ALInstaller', () => {
       expect(result.success).toBe(true);
       expect(result.message).toContain('AL CLI successfully auto-installed');
       expect(spawnCalls).toEqual(expect.arrayContaining([
-        { command: 'AL', args: ['--version'] },
+        { command: 'al', args: ['--version'] },
         { command: 'dotnet', args: ['--version'] },
         { command: 'dotnet', args: ['tool', 'install', '--global', 'Microsoft.Dynamics.BusinessCentral.Development.Tools.Linux', '--prerelease'] },
-        { command: 'AL', args: ['--version'] }
+        { command: 'al', args: ['--version'] }
       ]));
     });
 
     it('should handle partial installation failure with fallback', async () => {
       mockSpawn.mockImplementation((command: string, args?: readonly string[]) => {
-        if (command === 'AL') {
+        if (command === 'al') {
           return createMockProcess(1) as any; // AL CLI not found
         } else if (command === 'dotnet' && args?.[0] === '--version') {
           return createMockProcess(0) as any; // dotnet available
@@ -531,7 +531,7 @@ describe('ALInstaller', () => {
       let versionCallCount = 0;
       
       mockSpawn.mockImplementation((command: string, args?: readonly string[]) => {
-        if (command === 'AL' && args?.[0] === '--version') {
+        if (command === 'al' && args?.[0] === '--version') {
           versionCallCount++;
           if (versionCallCount === 1) {
             return createMockProcess(0, 'some output') as any; // First call has output (for testALCommand)
@@ -554,7 +554,7 @@ describe('ALInstaller', () => {
       let installationCallCount = 0;
       
       mockSpawn.mockImplementation((command: string, args?: readonly string[]) => {
-        if (command === 'AL') {
+        if (command === 'al') {
           return createMockProcess(1) as any;
         } else if (command === 'dotnet' && args?.[0] === '--version') {
           return createMockProcess(0) as any;
@@ -614,7 +614,7 @@ describe('ALInstaller', () => {
     });
 
     it('should use custom AL CLI path from environment variable', async () => {
-      const customPath = '/custom/path/to/AL';
+      const customPath = '/custom/path/to/al';
       process.env.AL_CLI_PATH = customPath;
       
       mockFs.access.mockResolvedValue(undefined);
@@ -628,9 +628,9 @@ describe('ALInstaller', () => {
     });
 
     it('should warn about inaccessible custom AL CLI path', async () => {
-      const customPath = '/invalid/path/to/AL';
+      const customPath = '/invalid/path/to/al';
       process.env.AL_CLI_PATH = customPath;
-      
+
       const mockConsoleWarn = jest.spyOn(console, 'warn').mockImplementation();
       mockFs.access.mockRejectedValue(new Error('Path not found'));
       mockSpawn.mockReturnValue(createMockProcess(0, 'version output') as any);
@@ -641,7 +641,7 @@ describe('ALInstaller', () => {
         expect.stringContaining(`Custom AL CLI path ${customPath} is not accessible`)
       );
       expect(result.success).toBe(true);
-      expect(result.alPath).toBe('AL');
+      expect(result.alPath).toBe('al');
 
       mockConsoleWarn.mockRestore();
     });
@@ -666,7 +666,7 @@ describe('ALInstaller', () => {
 
     it('should handle interrupted installation gracefully', async () => {
       mockSpawn.mockImplementation((command: string, args?: readonly string[]) => {
-        if (command === 'AL') {
+        if (command === 'al') {
           return createMockProcess(1) as any; // AL CLI not found
         } else if (command === 'dotnet' && args?.[0] === '--version') {
           return createMockProcess(0) as any; // dotnet available

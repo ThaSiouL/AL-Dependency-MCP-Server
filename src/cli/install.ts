@@ -72,9 +72,9 @@ class ALMCPInstaller {
 
   private async checkALTools(): Promise<void> {
     console.log('🔧 Checking AL CLI tools...');
-    
+
     try {
-      await this.runCommand('AL', ['--version']);
+      await this.runCommand('al', ['--version']);
       console.log('✅ AL CLI tools found');
     } catch {
       console.log('⚠️  AL CLI tools not found. Trying to install...');
