@@ -17,7 +17,7 @@ export interface ALAppManifest {
 }
 
 export class ALCliWrapper {
-  private alCommand: string = 'AL';
+  private alCommand: string = 'al';
 
   constructor(alPath?: string) {
     if (alPath) {
@@ -25,7 +25,7 @@ export class ALCliWrapper {
     } else if (process.env.AL_CLI_PATH) {
       this.alCommand = process.env.AL_CLI_PATH;
     } else {
-      this.alCommand = 'AL'; // Default to PATH resolution
+      this.alCommand = 'al'; // Default to PATH resolution
     }
   }
 

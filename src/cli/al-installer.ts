@@ -12,7 +12,7 @@ export interface InstallationResult {
 
 export class ALInstaller {
   private installationInProgress = false;
-  
+
   /**
    * Check if AL CLI is available and try to install it if not
    */
@@ -25,10 +25,10 @@ export class ALInstaller {
         requiresManualInstall: false
       };
     }
-    
+
     // Set flag early to prevent race conditions during async operations
     this.installationInProgress = true;
-    
+
     try {
       // First check if AL is already available
       const existingPath = await this.findExistingAL();
@@ -66,7 +66,7 @@ export class ALInstaller {
       if (installResult.success) {
         // Wait a moment for the installation to settle
         await new Promise(resolve => setTimeout(resolve, 2000));
-        
+
         const newPath = await this.findExistingAL();
         if (newPath) {
           return {
@@ -105,7 +105,7 @@ export class ALInstaller {
    */
   private async findExistingAL(): Promise<string | null> {
     const platform = os.platform();
-    
+
     // Check for custom AL CLI path in environment variable
     const customPath = process.env.AL_CLI_PATH;
     if (customPath) {
@@ -117,32 +117,32 @@ export class ALInstaller {
         console.warn(`Custom AL CLI path ${customPath} is not accessible: ${error}`);
       }
     }
-    
+
     const commonPaths = [
       // Try standard PATH first
-      'AL',
-      
+      'al',
+
       // User dotnet tools (handle different home directory env vars)
-      path.join(this.getHomeDirectory(), '.dotnet', 'tools', platform === 'win32' ? 'AL.exe' : 'AL'),
-      
+      path.join(this.getHomeDirectory(), '.dotnet', 'tools', platform === 'win32' ? 'al.exe' : 'al'),
+
       // Global dotnet tools (Windows)
       ...(platform === 'win32' ? [
-        path.join('C:', 'Program Files', 'dotnet', 'tools', 'AL.exe'),
-        path.join(this.getHomeDirectory(), '.dotnet', 'tools', 'AL.exe'),
-        path.join('C:', 'Program Files (x86)', 'dotnet', 'tools', 'AL.exe')
+        path.join('C:', 'Program Files', 'dotnet', 'tools', 'al.exe'),
+        path.join(this.getHomeDirectory(), '.dotnet', 'tools', 'al.exe'),
+        path.join('C:', 'Program Files (x86)', 'dotnet', 'tools', 'al.exe')
       ] : []),
-      
+
       // Global dotnet tools (Unix)
       ...(platform !== 'win32' ? [
-        '/usr/local/share/dotnet/tools/AL',
-        '/usr/share/dotnet/tools/AL',
-        '/opt/dotnet/tools/AL'
+        '/usr/local/share/dotnet/tools/al',
+        '/usr/share/dotnet/tools/al',
+        '/opt/dotnet/tools/al'
       ] : [])
     ];
 
     for (const alPath of commonPaths) {
       try {
-        if (alPath === 'AL') {
+        if (alPath === 'al') {
           // Test if AL is in PATH
           const available = await this.testALCommand(alPath);
           if (available) return alPath;
@@ -162,13 +162,13 @@ export class ALInstaller {
 
     return null;
   }
-  
+
   /**
    * Get the home directory, handling different environment variables across platforms
    */
   private getHomeDirectory(): string {
     const platform = os.platform();
-    
+
     if (platform === 'win32') {
       return process.env.USERPROFILE || process.env.HOMEPATH || os.homedir();
     } else {
@@ -184,7 +184,7 @@ export class ALInstaller {
       const process = spawn(alPath, ['--version'], { stdio: 'pipe' });
       let resolved = false;
       let timeoutId: NodeJS.Timeout | null = null;
-      
+
       const cleanup = () => {
         if (timeoutId) {
           clearTimeout(timeoutId);
@@ -200,28 +200,28 @@ export class ALInstaller {
           }, 1000);
         }
       };
-      
+
       const resolveOnce = (result: boolean) => {
         if (resolved) return;
         resolved = true;
         cleanup();
         resolve(result);
       };
-      
+
       let hasOutput = false;
-      process.stdout?.on('data', (_data) => { 
-        hasOutput = true; 
+      process.stdout?.on('data', (_data) => {
+        hasOutput = true;
       });
-      process.stderr?.on('data', (_data) => { 
-        hasOutput = true; 
+      process.stderr?.on('data', (_data) => {
+        hasOutput = true;
       });
-      
+
       process.on('close', (_code) => {
         // AL CLI might output to stderr and return non-zero code, but still be working
         // Accept if we got any output that looks like version info
         resolveOnce(hasOutput);
       });
-      
+
       process.on('error', (_err) => {
         resolveOnce(false);
       });
@@ -241,7 +241,7 @@ export class ALInstaller {
       const process = spawn(alPath, ['--version'], { stdio: 'pipe' });
       let resolved = false;
       let timeoutId: NodeJS.Timeout | null = null;
-      
+
       const cleanup = () => {
         if (timeoutId) {
           clearTimeout(timeoutId);
@@ -257,25 +257,25 @@ export class ALInstaller {
           }, 1000);
         }
       };
-      
+
       const resolveOnce = (result: string) => {
         if (resolved) return;
         resolved = true;
         cleanup();
         resolve(result);
       };
-      
+
       const rejectOnce = (error: Error) => {
         if (resolved) return;
         resolved = true;
         cleanup();
         reject(error);
       };
-      
+
       let output = '';
       process.stdout?.on('data', (data) => { output += data.toString(); });
       process.stderr?.on('data', (data) => { output += data.toString(); });
-      
+
       process.on('close', (_code) => {
         // Accept any output that contains version information
         if (output.trim().length > 0) {
@@ -284,11 +284,11 @@ export class ALInstaller {
           rejectOnce(new Error('Failed to get version - no output'));
         }
       });
-      
+
       process.on('error', (error) => {
         rejectOnce(error);
       });
-      
+
       // Timeout after 10 seconds with proper cleanup
       timeoutId = setTimeout(() => {
         rejectOnce(new Error('Version check timed out after 10 seconds'));
@@ -304,7 +304,7 @@ export class ALInstaller {
       const process = spawn('dotnet', ['--version'], { stdio: 'pipe' });
       let resolved = false;
       let timeoutId: NodeJS.Timeout | null = null;
-      
+
       const cleanup = () => {
         if (timeoutId) {
           clearTimeout(timeoutId);
@@ -320,18 +320,18 @@ export class ALInstaller {
           }, 1000);
         }
       };
-      
+
       const resolveOnce = (result: boolean) => {
         if (resolved) return;
         resolved = true;
         cleanup();
         resolve(result);
       };
-      
+
       process.on('close', (code) => {
         resolveOnce(code === 0);
       });
-      
+
       process.on('error', () => {
         resolveOnce(false);
       });
@@ -366,15 +366,15 @@ export class ALInstaller {
   private async installALCli(): Promise<{ success: boolean; message: string }> {
     return new Promise((resolve) => {
       console.log('Installing AL CLI using dotnet tool...');
-      
+
       const packageName = this.getALPackageName();
       const process = spawn('dotnet', [
         'tool', 'install', '--global', packageName, '--prerelease'
       ], { stdio: 'pipe' });
-      
+
       let resolved = false;
       let timeoutId: NodeJS.Timeout | null = null;
-      
+
       const cleanup = () => {
         if (timeoutId) {
           clearTimeout(timeoutId);
@@ -390,29 +390,29 @@ export class ALInstaller {
           }, 1000);
         }
       };
-      
+
       const resolveOnce = (result: { success: boolean; message: string }) => {
         if (resolved) return;
         resolved = true;
         cleanup();
         resolve(result);
       };
-      
+
       let output = '';
       let errorOutput = '';
-      
+
       process.stdout?.on('data', (data) => {
         const text = data.toString();
         output += text;
         console.log(`[AL Install] ${text.trim()}`);
       });
-      
+
       process.stderr?.on('data', (data) => {
         const text = data.toString();
         errorOutput += text;
         console.error(`[AL Install Error] ${text.trim()}`);
       });
-      
+
       process.on('close', (code) => {
         if (code === 0) {
           resolveOnce({
@@ -426,7 +426,7 @@ export class ALInstaller {
           });
         }
       });
-      
+
       process.on('error', (error) => {
         resolveOnce({
           success: false,
@@ -449,7 +449,7 @@ export class ALInstaller {
    */
   getManualInstallInstructions(): string {
     const platform = os.platform();
-    
+
     const instructions = [
       '🔧 Manual AL CLI Installation Required',
       '',
@@ -462,7 +462,7 @@ export class ALInstaller {
       '   macOS:   dotnet tool install Microsoft.Dynamics.BusinessCentral.Development.Tools.Osx --interactive --prerelease --global',
       '',
       '3. Verify installation:',
-      '   AL --version',
+      '   al --version',
       ''
     ];
 
@@ -491,7 +491,7 @@ export class ALInstaller {
 
     instructions.push(
       'Alternative: Specify custom AL CLI path:',
-      '- Set environment variable AL_CLI_PATH=/path/to/AL',
+      '- Set environment variable AL_CLI_PATH=/path/to/al',
       '- Or pass alPath parameter to ALCliWrapper constructor'
     );
 

@@ -58,7 +58,7 @@ describe('ALCliWrapper', () => {
 
       const available = await alCli.checkALAvailability();
       expect(available).toBe(true);
-      expect(mockSpawn).toHaveBeenCalledWith('AL', ['--version'], { stdio: ['pipe', 'pipe', 'pipe'] });
+      expect(mockSpawn).toHaveBeenCalledWith('al', ['--version'], { stdio: ['pipe', 'pipe', 'pipe'] });
     });
 
     it('should return false when AL CLI is not available', async () => {
@@ -138,10 +138,10 @@ describe('ALCliWrapper', () => {
       mockSpawn.mockReturnValue(mockProcess);
 
       const symbolPath = await alCli.extractSymbols(testAppPath);
-      
+
       expect(symbolPath).toMatch(/symbols_\d+_\w+\.app$/);
-      expect(mockSpawn).toHaveBeenCalledWith('AL', 
-        ['CreateSymbolPackage', testAppPath, expect.any(String)], 
+      expect(mockSpawn).toHaveBeenCalledWith('al',
+        ['CreateSymbolPackage', testAppPath, expect.any(String)],
         { stdio: ['pipe', 'pipe', 'pipe'] }
       );
     });
@@ -193,10 +193,10 @@ describe('ALCliWrapper', () => {
       });
 
       const manifest = await alCli.getPackageManifest(testAppPath);
-      
+
       expect(manifest).toEqual(mockManifest);
-      expect(mockSpawn).toHaveBeenCalledWith('AL', 
-        ['GetPackageManifest', testAppPath], 
+      expect(mockSpawn).toHaveBeenCalledWith('al',
+        ['GetPackageManifest', testAppPath],
         { stdio: ['pipe', 'pipe', 'pipe'] }
       );
     });
